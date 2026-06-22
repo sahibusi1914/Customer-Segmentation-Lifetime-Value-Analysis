@@ -1,50 +1,66 @@
-# Customer Segmentation & Lifetime Value Analysis
-*An e-commerce business case — turning a raw transaction log into a customer strategy.*
+# Customer Value Engine
 
-## Overview
-Most retailers spend their marketing and retention budget as if every customer were equally valuable. They aren't. This project analyzes real e-commerce transactions to identify which customers actually drive revenue, quantify what each segment is worth, and recommend where the business should focus its marketing and retention spend to protect and grow revenue.
+*A reusable tool that turns raw transaction data into customer value tiers and lifetime-value estimates.*
 
-It's a business question answered with data: **analyze → quantify → recommend.**
+> **Status:** in active development — core analysis first, then the reusable engine, then an interactive app. See the [Roadmap](#roadmap).
 
-## Business Questions
-1. Who are the most valuable customers, and what share of revenue do they represent?
-2. How recently, how often, and how much does each customer buy (RFM)?
-3. What is each customer worth over time (lifetime value)?
-4. Which segments are growing vs. at risk — and where should marketing and retention budget go?
+## What it does
+Point it at a customer transaction log — `customer_id`, `purchase_date`, `amount` — and for every customer it returns:
+- their **RFM profile** (Recency, Frequency, Monetary),
+- a **value segment** — High / Mid / Low, and
+- an estimated **lifetime value (LTV)**.
+
+The goal: a business can run it on their own data and immediately see who their most valuable customers are, who's slipping away, and where to focus retention and marketing spend.
+
+## Why it exists
+Most companies spend marketing and retention budget as if every customer were equally valuable. They aren't. This engine quantifies customer value and segments the base so spend can be prioritized — protect the high-value customers, win back the at-risk ones, and stop overspending on the rest.
+
+## How it works
+A transparent **RFM → CLV** method:
+1. Compute Recency, Frequency, and Monetary value per customer from raw transactions.
+2. Rank and tier customers into High / Mid / Low value segments.
+3. Estimate each customer's LTV from their purchase behavior.
+4. Return a labeled table plus charts showing where value concentrates.
+
+## Configurable
+The method is fixed; the parameters aren't:
+- **Tiers / cutoffs** — default 3 (High / Mid / Low)
+- **CLV assumptions** — profit margin, expected customer lifespan
+- **Column mapping** — so it runs on differently-structured datasets
+
+## Tech stack
+| Layer | Tools |
+|---|---|
+| Data & RFM logic | SQL (DuckDB) — aggregations, window functions |
+| Analysis & value model | Python, pandas |
+| Visualization | matplotlib, seaborn |
+| App | Streamlit — upload a CSV, see segments + LTV |
+
+## Roadmap
+- [x] Project scope & design
+- [ ] **Core analysis** — RFM + CLV on a real dataset (Online Retail II)
+- [ ] **Engine** — refactor the logic into a reusable function
+- [ ] **App** — Streamlit interface that runs on any uploaded CSV
+- [ ] **Optional** — data-driven segments (k-means) + a suggested action per segment
 
 ## Dataset
-**Online Retail II** — a real transaction log from a UK-based online retailer (customer IDs, invoice dates, products, quantities, prices), available from the **UCI Machine Learning Repository** (also mirrored on Kaggle). It's the standard dataset for customer-analytics work and clean enough to start without a heavy wrangling slog.
+Validated on **Online Retail II** (UCI Machine Learning Repository) — a real UK e-commerce transaction log. The raw data file isn't committed; download it and place it in `/data`.
 
-> Note: the raw data file is **not** stored in this repo (it's large and licensed). Download it from the source above and place it in `/data`.
-
-## Approach
-**Phase 1 — Customer value segmentation (RFM).** Compute each customer's Recency, Frequency, and Monetary value in SQL, then rank customers into value tiers (e.g., Champions, Loyal, At-Risk, Lost) using window functions.
-
-**Phase 2 — Lifetime value (CLV).** Estimate each segment's value over time using a simple, transparent calculation (average order value × purchase frequency × expected lifespan).
-
-**Phase 3 — Retention & cohort analysis.** Group customers by their first-purchase month and track how each cohort retains over time, to see where and when customers drop off.
-
-**Phase 4 — Recommendation.** Translate the segments into a prioritized, quantified action plan: where to spend, who to protect, who to win back.
-
-## Skills & Tools Demonstrated
-- **SQL** — aggregations, date functions, CTEs, window functions (`NTILE`, `RANK`)
-- **Python** — pandas (data manipulation), matplotlib / seaborn (visualization)
-- **Analytics** — RFM segmentation, customer lifetime value, cohort & retention analysis
-- **Business** — translating analysis into a clear, quantified recommendation
-
-## Repository Structure
+## Repository structure
 ```
-customer-segmentation-clv-analysis/
-├── README.md            <- this file
-├── data/                <- place the downloaded dataset here (not committed)
+customer-value-engine/
+├── README.md
+├── data/                 <- dataset (download separately, not committed)
 ├── sql/
-│   └── rfm_analysis.sql <- the SQL queries
-└── notebooks/
-    └── analysis.ipynb   <- Python analysis + charts
+│   └── rfm_analysis.sql
+├── notebooks/
+│   └── analysis.ipynb
+└── app/
+    └── streamlit_app.py  <- added in the app phase
 ```
 
-## Key Findings
-*To be added as the analysis progresses — the headline numbers and the most important segment insights, with a chart or two.*
+## Live demo
+*Coming soon.*
 
-## Recommendations
-*To be added — the 2–3 prioritized actions the business should take, tied to the segments and their value.*
+## Results
+*Headline numbers, segment insights, and screenshots — added as the analysis is completed.*
